@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_campos_vacios">Ingresa usuario y contraseña</string>
+    <string name="msg_credenciales">Usuario o contraseña incorrectos</string>
+    <string name="msg_formato">La contraseña debe tener entre 8 y 64 caracteres</string>
+    <string name="msg_bloqueo">Demasiados intentos. Espera %1$d segundos</string>
+    <string name="msg_bienvenida">Bienvenido, %1$s</string>
+</resources>
