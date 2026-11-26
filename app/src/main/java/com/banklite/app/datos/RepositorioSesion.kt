@@ -12,6 +12,12 @@ class RepositorioSesion(
     private val cifrador: Cifrador
 ) {
 
+    init {
+        if (CLAVES_HEREDADAS.any(prefs::contains)) {
+            prefs.edit().apply { CLAVES_HEREDADAS.forEach(::remove) }.apply()
+        }
+    }
+
     fun guardar(usuario: String, ahora: Long = System.currentTimeMillis()) {
         val token = ByteArray(32).also { SecureRandom().nextBytes(it) }
         val sesion = Sesion(usuario, Base64.getUrlEncoder().withoutPadding().encodeToString(token), ahora + DURACION_MS)
@@ -38,5 +44,6 @@ class RepositorioSesion(
         const val CLAVE = "sesion_cifrada"
         const val SEPARADOR = "|"
         const val DURACION_MS = 15 * 60 * 1000L
+        val CLAVES_HEREDADAS = listOf("usuario", "clave", "token", "activa")
     }
 }
