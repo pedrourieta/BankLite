@@ -9,44 +9,41 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-class CifradorSesion : Cifrador {
+object CifradorSesion {
 
-    private val almacen = KeyStore.getInstance(PROVEEDOR).apply { load(null) }
+    private const val ALIAS = "banklite_sesion"
+    private const val ALGORITMO = "AES/GCM/NoPadding"
 
-    override fun cifrar(texto: String): String {
-        val cipher = Cipher.getInstance(TRANSFORMACION)
+    fun cifrar(texto: String): String {
+        val cipher = Cipher.getInstance(ALGORITMO)
         cipher.init(Cipher.ENCRYPT_MODE, obtenerLlave())
-        val cifrado = cipher.doFinal(texto.toByteArray(Charsets.UTF_8))
+        val cifrado = cipher.doFinal(texto.toByteArray())
         return Base64.getEncoder().encodeToString(cipher.iv + cifrado)
     }
 
-    override fun descifrar(texto: String): String {
+    fun descifrar(texto: String): String {
         val datos = Base64.getDecoder().decode(texto)
-        val cipher = Cipher.getInstance(TRANSFORMACION)
-        val spec = GCMParameterSpec(BITS_ETIQUETA, datos, 0, LONGITUD_IV)
-        cipher.init(Cipher.DECRYPT_MODE, obtenerLlave(), spec)
-        val plano = cipher.doFinal(datos, LONGITUD_IV, datos.size - LONGITUD_IV)
-        return String(plano, Charsets.UTF_8)
+        val iv = datos.copyOfRange(0, 12)
+        val cifrado = datos.copyOfRange(12, datos.size)
+        val cipher = Cipher.getInstance(ALGORITMO)
+        cipher.init(Cipher.DECRYPT_MODE, obtenerLlave(), GCMParameterSpec(128, iv))
+        return String(cipher.doFinal(cifrado))
     }
 
+    // La llave se crea y se guarda dentro del Android Keystore; nunca sale del dispositivo.
     private fun obtenerLlave(): SecretKey {
-        (almacen.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
-        val generador = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVEEDOR)
-        generador.init(
-            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
-                .build()
-        )
+        val almacen = KeyStore.getInstance("AndroidKeyStore")
+        almacen.load(null)
+        if (almacen.containsAlias(ALIAS)) {
+            return almacen.getKey(ALIAS, null) as SecretKey
+        }
+        val spec = KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .build()
+        val generador = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generador.init(spec)
         return generador.generateKey()
-    }
-
-    private companion object {
-        const val PROVEEDOR = "AndroidKeyStore"
-        const val ALIAS = "banklite_sesion"
-        const val TRANSFORMACION = "AES/GCM/NoPadding"
-        const val LONGITUD_IV = 12
-        const val BITS_ETIQUETA = 128
     }
 }

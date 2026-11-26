@@ -6,16 +6,17 @@ Aplicación Android de banca móvil (caso práctico AVS.03.07.01 Depuración y S
 
 1. Versión beta con los fallos reportados: cierre inesperado al ingresar contraseñas con caracteres especiales y datos de sesión guardados en texto plano.
 2. Corrección del fallo, refactorización en capas y mecanismos de seguridad.
-3. Pruebas unitarias de autenticación y cifrado.
+3. Pruebas unitarias de autenticación y hash de contraseñas.
+4. Simplificación del código: objetos, funciones y arreglos sencillos.
 
 ## Estructura
 
 ```
 app/src/main/java/com/banklite/app
-├── datos       RepositorioUsuarios, RepositorioSesion
+├── datos       Usuarios, Sesion
 ├── logica      Autenticador (validación, intentos y bloqueo)
 ├── seguridad   HashContrasena (PBKDF2), CifradorSesion (AES-256-GCM + Android Keystore)
-└── ui          LoginActivity, InicioActivity
+└── ui          LoginActivity, InicioActivity, Pantalla
 ```
 
 ## Seguridad aplicada

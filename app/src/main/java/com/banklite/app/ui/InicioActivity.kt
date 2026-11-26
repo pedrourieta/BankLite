@@ -6,29 +6,29 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.banklite.app.R
-import com.banklite.app.datos.RepositorioSesion
-import com.banklite.app.seguridad.CifradorSesion
+import com.banklite.app.datos.Sesion
 
 class InicioActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        protegerPantalla()
-        val sesion = RepositorioSesion(getSharedPreferences("sesion", MODE_PRIVATE), CifradorSesion())
-        val activa = sesion.obtener()
-        if (activa == null) {
-            volverALogin()
+        protegerPantalla(this)
+
+        val usuario = Sesion.usuarioActivo(this)
+        if (usuario == null) {
+            abrirLogin()
             return
         }
+
         setContentView(R.layout.activity_inicio)
-        findViewById<TextView>(R.id.tvBienvenida).text = getString(R.string.msg_bienvenida, activa.usuario)
+        findViewById<TextView>(R.id.tvBienvenida).text = getString(R.string.msg_bienvenida, usuario)
         findViewById<Button>(R.id.btnSalir).setOnClickListener {
-            sesion.cerrar()
-            volverALogin()
+            Sesion.cerrar(this)
+            abrirLogin()
         }
     }
 
-    private fun volverALogin() {
+    private fun abrirLogin() {
         startActivity(Intent(this, LoginActivity::class.java))
         finish()
     }

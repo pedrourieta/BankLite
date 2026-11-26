@@ -7,22 +7,22 @@ import javax.crypto.spec.PBEKeySpec
 
 object HashContrasena {
 
-    private const val ALGORITMO = "PBKDF2WithHmacSHA256"
-    private const val ITERACIONES = 120_000
-    private const val LONGITUD_BITS = 256
-    private const val LONGITUD_SAL = 16
+    private const val ITERACIONES = 120000
 
-    fun generarSal(): ByteArray = ByteArray(LONGITUD_SAL).also { SecureRandom().nextBytes(it) }
-
-    fun derivar(clave: CharArray, sal: ByteArray): ByteArray {
-        val spec = PBEKeySpec(clave, sal, ITERACIONES, LONGITUD_BITS)
-        try {
-            return SecretKeyFactory.getInstance(ALGORITMO).generateSecret(spec).encoded
-        } finally {
-            spec.clearPassword()
-        }
+    fun generarSal(): ByteArray {
+        val sal = ByteArray(16)
+        SecureRandom().nextBytes(sal)
+        return sal
     }
 
-    fun verificar(clave: CharArray, sal: ByteArray, hashEsperado: ByteArray): Boolean =
-        MessageDigest.isEqual(derivar(clave, sal), hashEsperado)
+    fun calcular(clave: CharArray, sal: ByteArray): ByteArray {
+        val spec = PBEKeySpec(clave, sal, ITERACIONES, 256)
+        val hash = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
+        spec.clearPassword()
+        return hash
+    }
+
+    fun verificar(clave: CharArray, sal: ByteArray, hashGuardado: ByteArray): Boolean {
+        return MessageDigest.isEqual(calcular(clave, sal), hashGuardado)
+    }
 }

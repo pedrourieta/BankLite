@@ -4,8 +4,8 @@ import android.app.Activity
 import android.view.WindowManager
 import com.banklite.app.BuildConfig
 
-fun Activity.protegerPantalla() {
+fun protegerPantalla(activity: Activity) {
     if (!BuildConfig.DEBUG) {
-        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        activity.window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
     }
 }
